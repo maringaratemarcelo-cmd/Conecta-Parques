@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conecta Parques | Plataforma Municipal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Cabecera principal -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div>
+          <h1>Conecta Parques</h1>
+          <p class="subtitle">Red Municipal de Parques Zonales, Ciclovías y Áreas Verdes</p>
+        </div>
+      </div>
+      <div id="user-session-badge" class="session-badge hidden">
+        <span id="current-role-label"></span>
+        <span id="current-user-name" class="user-name-tag"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- VISTA 1: SELECCIÓN DE SEGMENTO / LOGIN -->
+    <section id="auth-section" class="card auth-card" aria-labelledby="auth-title">
+      <h2 id="auth-title">Bienvenido a Conecta Parques</h2>
+      <p class="intro-text">
+        Consulta horarios, aforos en tiempo real, rutas de ciclovía y actividades comunitarias en un solo lugar.
+        Selecciona tu perfil para ingresar con una experiencia adaptada a ti:
+      </p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="user-name-input">Tu nombre o alias <span class="required">*</span></label>
+          <input type="text" id="user-name-input" placeholder="Ej. María Pérez, Mateo, Admin Laura" maxlength="40" required>
+          <small id="name-error" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <fieldset class="segment-fieldset">
+          <legend>Selecciona tu tipo de perfil (Segmento) <span class="required">*</span></legend>
+          <div class="segment-grid">
+            <!-- Segmento 1 -->
+            <label class="segment-option">
+              <input type="radio" name="segment" value="seg1" checked>
+              <div class="segment-box">
+                <span class="seg-badge">Segmento 1</span>
+                <strong>Vecino / Baja familiaridad digital</strong>
+                <p>Interfaz clara, letras grandes, botones directos y ayuda paso a paso.</p>
+              </div>
+            </label>
+
+            <!-- Segmento 2 -->
+            <label class="segment-option">
+              <input type="radio" name="segment" value="seg2">
+              <div class="segment-box">
+                <span class="seg-badge seg-badge-youth">Segmento 2</span>
+                <strong>Menor de edad (12 a 17 años)</strong>
+                <p>Control de horario permitido, espacios seguros y modo juvenil.</p>
+              </div>
+            </label>
+
+            <!-- Segmento 3 -->
+            <label class="segment-option">
+              <input type="radio" name="segment" value="seg3">
+              <div class="segment-box">
+                <span class="seg-badge seg-badge-admin">Segmento 3</span>
+                <strong>Administrador Municipal</strong>
+                <p>Gestión de aforos, filtrado de actividades y supervisión de vecinos.</p>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Campo condicional de edad para Segmento 2 -->
+        <div id="age-validation-group" class="form-group hidden">
+          <label for="user-age-input">Edad (debe estar entre 12 y 17 años) <span class="required">*</span></label>
+          <input type="number" id="user-age-input" min="12" max="17" placeholder="Ej. 15">
+          <small id="age-error" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <!-- Campo condicional de código para Segmento 3 -->
+        <div id="admin-code-group" class="form-group hidden">
+          <label for="admin-code-input">Clave de acceso municipal (usa: <code>MUNI2026</code>) <span class="required">*</span></label>
+          <input type="password" id="admin-code-input" placeholder="Ingresa código de administrador">
+          <small id="admin-error" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div class="action-with-help">
+          <button type="submit" class="btn btn-primary btn-large">Ingresar a la Plataforma</button>
+          <button type="button" class="btn-asterisk" data-help="login" title="Ver ejemplo de cómo funciona este botón" aria-label="Ayuda sobre Ingresar a la Plataforma">*</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VISTA 2: PANEL PRINCIPAL DEL USUARIO -->
+    <section id="dashboard-section" class="hidden" aria-live="polite">
+      <!-- Barra de accesibilidad rápida (útil especialmente para Segmento 1) -->
+      <div class="accessibility-bar">
+        <span>Tamaño de texto:</span>
+        <button type="button" id="btn-font-normal" class="btn-small active">Normal</button>
+        <button type="button" id="btn-font-large" class="btn-small">Grande (Lectura Fácil)</button>
+        <span class="help-hint">💡 Pulsa el botón <strong>*</strong> al lado de cualquier opción para ver un ejemplo práctico.</span>
+      </div>
+
+      <!-- Menú de navegación dinámico según segmento -->
+      <nav class="dashboard-nav card" aria-label="Menú de funciones del segmento">
+        <div class="nav-header">
+          <h2 id="dashboard-welcome">Panel de Control</h2>
+          <p id="dashboard-subtitle" class="muted-text"></p>
+        </div>
+        <div id="segment-buttons-container" class="buttons-grid"></div>
+      </nav>
+
+      <!-- Área dinámica donde se renderiza cada funcionalidad -->
+      <div id="workspace-area" class="workspace-container card">
+        <!-- Contenido inyectado por script.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE AYUDA (ASTERISCO *) -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Ejemplo de uso</h3>
+        <button type="button" id="close-modal-btn" class="modal-close" aria-label="Cerrar ventana de ejemplo">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="modal-ok-btn" class="btn btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <footer class="app-footer">
+    <p>Municipalidad Metropolitana &bull; Proyecto <strong>Conecta Parques</strong> &bull; Información centralizada antes, durante y después de tu visita.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
